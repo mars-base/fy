@@ -4,10 +4,10 @@ A command-line translation tool.
 
 ## Features
 
-- 🖥️ **Cross-platform** — runs on Linux (glibc/musl), macOS (Apple Silicon), and Windows (x86_64)
+- 🖥️ **Cross-platform** — runs on Linux (glibc), macOS (Apple Silicon), and Windows (x86_64)
 - 📋 **Clipboard support** — no text argument needed, translates clipboard content automatically
-- 🌐 **9 languages** — Chinese, English, Japanese, French, Spanish, Russian, Latin, Korean, Traditional Chinese
-- ⚡ **Lightweight & fast** — single static binary, no runtime dependencies
+- 🌐 **15 languages** — Chinese, English, Japanese, French, Spanish, Russian, Latin, Korean, Traditional Chinese, Hindi, Portuguese (Brazil), German, Turkish, Italian, Indonesian
+- ⚡ **Lightweight & fast** — single binary, no runtime dependencies beyond system TLS
 
 ## Installation
 
@@ -27,7 +27,7 @@ chmod +x install.sh
 ./install.sh --version v0.1.1     # install specific version
 ```
 
-Supported: **macOS Apple Silicon (arm64)**, **Linux x86_64** (musl by default), and **Windows x86_64**.
+Supported: **macOS Apple Silicon (arm64)**, **Linux x86_64**, and **Windows x86_64**.
 
 **Windows**
 
@@ -46,7 +46,6 @@ irm https://raw.githubusercontent.com/mars-base/fy/main/install-windows.ps1 -Out
 
 ```bash
 make build && sudo make install        # glibc (dynamically linked)
-make musl && sudo make install-musl    # musl (statically linked, portable)
 ```
 
 **macOS**
@@ -59,7 +58,7 @@ make darwin-arm64 && sudo cp build/fy-darwin-arm64 /usr/local/bin/fy   # Apple S
 ### Pre-built binaries
 
 Download from [GitHub Releases](https://github.com/mars-base/fy/releases). Release builds include:
-- Linux: glibc + musl (static)
+- Linux: glibc
 - macOS: arm64 (Apple Silicon)
 - Windows: x86_64-pc-windows-msvc
 
@@ -92,23 +91,28 @@ fy -h
 
 ### Supported Languages
 
-| Code | Language           |
-|------|--------------------|
-| zh   | Chinese            |
-| en   | English            |
-| ja   | Japanese           |
-| fr   | French             |
-| es   | Spanish            |
-| ru   | Russian            |
-| la   | Latin              |
-| ko   | Korean             |
-| tw   | Traditional Chinese|
+| Code | Language            |
+|------|---------------------|
+| zh   | Chinese             |
+| en   | English             |
+| ja   | Japanese            |
+| fr   | French              |
+| es   | Spanish             |
+| ru   | Russian             |
+| la   | Latin               |
+| ko   | Korean              |
+| tw   | Traditional Chinese |
+| hi   | Hindi               |
+| pt   | Portuguese (Brazil) |
+| de   | German              |
+| tr   | Turkish             |
+| it   | Italian             |
+| id   | Indonesian          |
 
 ## Development
 
 ```bash
 make build          # Build release binary (glibc)
-make musl           # Build static binary (musl)
 make darwin-intel   # Build macOS x86_64 (macOS host only)
 make darwin-arm64   # Build macOS arm64 (macOS host only)
 make test           # Run unit tests

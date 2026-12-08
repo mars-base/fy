@@ -22,15 +22,6 @@ build:
 	@command -v upx > /dev/null && upx --best $(BUILD_DIR)/$(APP_NAME) || echo "UPX not found, skipping compression."
 	@echo "Build done: $(BUILD_DIR)/$(APP_NAME)"
 
-MUSL_TARGET := x86_64-unknown-linux-musl
-.PHONY: musl
-musl:
-	rustup target add $(MUSL_TARGET)
-	cargo build --release --target $(MUSL_TARGET)
-	cp target/$(MUSL_TARGET)/release/$(APP_NAME) $(BUILD_DIR)/$(APP_NAME)-musl
-	@command -v upx > /dev/null && upx --best $(BUILD_DIR)/$(APP_NAME)-musl || echo "UPX not found, skipping compression."
-	@echo "Musl build done: $(BUILD_DIR)/$(APP_NAME)-musl"
-
 DARWIN_X86_64_TARGET := x86_64-apple-darwin
 DARWIN_ARM64_TARGET := aarch64-apple-darwin
 
@@ -69,6 +60,8 @@ check: build
 	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) zh 'Hello, how are you today?')" = "你好，今天怎么样？" ] && echo "[PASS] en->zh: Hello, how are you today?" || echo "[FAIL] en->zh"
 	@# Chinese to Japanese
 	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) ja '你好')" = "こんにちは" ] && echo "[PASS] zh->ja: 你好" || echo "[FAIL] zh->ja: 你好"
+	@# Chinese to German
+	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) de '你好世界')" = "Hallo Welt" ] && echo "[PASS] zh->de: 你好世界" || echo "[FAIL] zh->de: 你好世界"
 	@# Unsupported language
 	@./$(BUILD_DIR)/$(APP_NAME) xx "hello" 2>&1 | grep -q "is not a supported language" && echo "[PASS] invalid language (xx)" || echo "[FAIL] invalid language (xx)"
 	@# Empty input: reads from clipboard (pass regardless of clipboard state)
@@ -83,9 +76,4 @@ clean:
 .PHONY: install
 install:
 	sudo cp $(BUILD_DIR)/$(APP_NAME) /usr/local/bin/$(APP_NAME)
-	@echo "$(APP_NAME) (glibc) installed to /usr/local/bin/"
-
-.PHONY: install-musl
-install-musl:
-	sudo cp $(BUILD_DIR)/$(APP_NAME)-musl /usr/local/bin/$(APP_NAME)
-	@echo "$(APP_NAME) (musl) installed to /usr/local/bin/"
+	@echo "$(APP_NAME) installed to /usr/local/bin/"

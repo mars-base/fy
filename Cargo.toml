@@ -7,7 +7,9 @@ edition = "2021"
 dirs = "5.0"
 uuid = { version = "1.4", features = ["v4"] }
 rand = "0.8"
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "socks"] }
+# native-tls instead of rustls-tls: Google Translate fingerprints rustls's TLS
+# handshake and answers HTTP 429, while native-tls gets a normal response.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "native-tls", "socks", "http2"] }
 urlencoding = "2"
 serde = { version = "1.0.217", features = ["derive"] }
 serde_json = "1.0.134"

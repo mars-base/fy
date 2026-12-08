@@ -50,17 +50,22 @@ async fn translate_async(text: &str, target_language: &str) -> String {
     mymemory_translate(text, target_language).await
 }
 
-async fn google_translate(text: &str, target_language: &str) -> String {
-    // convert zh to zh-CN, tw to zh-TW
-    let mut to_language = target_language.to_string();
-    if target_language == "zh" {
-        to_language = "zh-CN".to_string();
-    } else if target_language == "tw" {
-        to_language = "zh-TW".to_string();
+// Language code mapping: fy code → Google Translate code
+fn get_google_lang_code(code: &str) -> &str {
+    match code {
+        "zh" => "zh-CN",
+        "tw" => "zh-TW",
+        "pt" => "pt-BR",
+        _ => code,
     }
+}
+
+async fn google_translate(text: &str, target_language: &str) -> String {
+    let to_language = get_google_lang_code(target_language);
 
     let encoded_text = urlencoding::encode(text);
-    let url = format!("{}?client=at&sl=auto&tl={}&dt=t&q={}", vars::GOOGLE_API_URL, to_language, encoded_text);
+    // client=at 已被 Google 封禁（HTTP 429 + captcha），改用 client=gtx
+    let url = format!("{}?client=gtx&sl=auto&tl={}&dt=t&q={}", vars::GOOGLE_API_URL, to_language, encoded_text);
     let mut headers = HashMap::new();
     headers.insert("User-Agent".to_string(), "Mozilla/5.0 (compatible; translate-script/1.0)".to_string());
 
@@ -89,7 +94,9 @@ async fn google_translate(text: &str, target_language: &str) -> String {
     let translated_text_list = json_value[0].as_array().unwrap();
     let mut translated_text = String::new();
     for item in translated_text_list {
-        translated_text.push_str(item[0].as_str().unwrap());
+        if let Some(segment) = item[0].as_str() {
+            translated_text.push_str(segment);
+        }
     }
     translated_text
 }

@@ -34,31 +34,22 @@ Usage: install.sh [OPTIONS]
 
 Options:
   --version <tag>   Install a specific version (e.g. v0.1.1)
-  --musl            (Linux only) Force musl (static) build
-  --glibc           (Linux only) Force glibc (dynamic) build
   --help            Show this help message
 
 Examples:
   install.sh                        # latest version, auto-detect
   install.sh --version v0.1.0       # specific version
-  install.sh --musl                 # force musl on Linux
 EOF
     exit 0
 }
 
 # ---------- parse args ----------
 VERSION=""
-FORCE_MUSL=false
-FORCE_GLIBC=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --version)
             VERSION="$2"; shift 2 ;;
-        --musl)
-            FORCE_MUSL=true; shift ;;
-        --glibc)
-            FORCE_GLIBC=true; shift ;;
         --help|-h)
             usage ;;
         *)
@@ -66,11 +57,6 @@ while [[ $# -gt 0 ]]; do
             usage ;;
     esac
 done
-
-if $FORCE_MUSL && $FORCE_GLIBC; then
-    error "--musl and --glibc are mutually exclusive"
-    exit 1
-fi
 
 # ---------- detect platform ----------
 step "Detecting platform..."
@@ -107,9 +93,6 @@ if [[ "$PLATFORM" == "darwin" ]]; then
         echo "  make darwin-intel && sudo cp build/fy-darwin-amd64 ${INSTALL_DIR}/${APP_NAME}"
         exit 1
     fi
-    if $FORCE_MUSL || $FORCE_GLIBC; then
-        warn "--musl/--glibc are ignored on macOS"
-    fi
     ASSET_PATTERN="aarch64-apple-darwin"
     FLAVOR="macOS arm64"
 elif [[ "$PLATFORM" == "linux" ]]; then
@@ -117,14 +100,8 @@ elif [[ "$PLATFORM" == "linux" ]]; then
         error "Linux $ARCH has no pre-built binary. Only x86_64 is supported."
         exit 1
     fi
-    # Default to musl (static, more portable)
-    if $FORCE_GLIBC; then
-        ASSET_PATTERN="x86_64-unknown-linux-gnu"
-        FLAVOR="Linux x86_64 (glibc)"
-    else
-        ASSET_PATTERN="x86_64-unknown-linux-musl"
-        FLAVOR="Linux x86_64 (musl)"
-    fi
+    ASSET_PATTERN="x86_64-unknown-linux-gnu"
+    FLAVOR="Linux x86_64"
 fi
 
 # ---------- get latest version if not specified ----------
