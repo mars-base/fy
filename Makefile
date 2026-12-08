@@ -50,23 +50,26 @@ test:
 	cargo test -- --nocapture
 
 .PHONY: check
+# Translations are only checked for coming back at all, not for matching a
+# fixed string: CI runners often cannot reach Google Translate and fall back
+# to MyMemory, which words the same sentence differently.
 check: build
 	@echo "=== Integration tests ==="
-	@# Help info
-	@./$(BUILD_DIR)/$(APP_NAME) -h > /dev/null && echo "[PASS] help (-h)" || echo "[FAIL] help (-h)"
-	@# Chinese to English
-	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) en '你好世界')" = "Hello World" ] && echo "[PASS] zh->en: 你好世界" || echo "[FAIL] zh->en: 你好世界"
-	@# English to Chinese
-	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) zh 'Hello, how are you today?')" = "你好，今天怎么样？" ] && echo "[PASS] en->zh: Hello, how are you today?" || echo "[FAIL] en->zh"
-	@# Chinese to Japanese
-	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) ja '你好')" = "こんにちは" ] && echo "[PASS] zh->ja: 你好" || echo "[FAIL] zh->ja: 你好"
-	@# Chinese to German
-	@[ "$$(./$(BUILD_DIR)/$(APP_NAME) de '你好世界')" = "Hallo Welt" ] && echo "[PASS] zh->de: 你好世界" || echo "[FAIL] zh->de: 你好世界"
-	@# Unsupported language
-	@./$(BUILD_DIR)/$(APP_NAME) xx "hello" 2>&1 | grep -q "is not a supported language" && echo "[PASS] invalid language (xx)" || echo "[FAIL] invalid language (xx)"
-	@# Empty input: reads from clipboard (pass regardless of clipboard state)
-	@./$(BUILD_DIR)/$(APP_NAME) zh 2>/dev/null; echo "[PASS] empty input (no text arg)"
-	@echo "=== Integration tests done ==="
+	@FAILED=0; \
+	./$(BUILD_DIR)/$(APP_NAME) -h > /dev/null && echo "[PASS] help (-h)" || { echo "[FAIL] help (-h)"; FAILED=1; }; \
+	for spec in "en|你好世界" "zh|Hello, how are you today?" "ja|你好" "de|你好世界"; do \
+		lang="$${spec%%|*}"; text="$${spec#*|}"; \
+		out="$$(./$(BUILD_DIR)/$(APP_NAME) "$$lang" "$$text" 2>/dev/null)"; \
+		if [ -n "$$out" ] && [ "$$out" != "Translation failed" ]; then \
+			echo "[PASS] $$lang: $$text"; \
+		else \
+			echo "[FAIL] $$lang: $$text (got: '$$out')"; FAILED=1; \
+		fi; \
+	done; \
+	./$(BUILD_DIR)/$(APP_NAME) xx "hello" 2>&1 | grep -q "is not a supported language" \
+		&& echo "[PASS] invalid language (xx)" || { echo "[FAIL] invalid language (xx)"; FAILED=1; }; \
+	echo "=== Integration tests done ==="; \
+	exit $$FAILED
 
 .PHONY: clean
 clean:
